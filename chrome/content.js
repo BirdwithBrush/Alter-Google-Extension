@@ -25,44 +25,115 @@
     );
   }
 
+  const rotationResizeObservers = new WeakMap();
+  const rotationStyleProperties = [
+    "width", "height", "max-width", "max-height", "position",
+    "left", "top", "transform", "transform-origin", "object-fit", "z-index"
+  ];
+
+  function saveRotationStyles(video) {
+    if (video.dataset.smRotationStyles) return;
+    const saved = {};
+    for (const property of rotationStyleProperties) {
+      saved[property] = {
+        value: video.style.getPropertyValue(property),
+        priority: video.style.getPropertyPriority(property)
+      };
+    }
+    video.dataset.smRotationStyles = JSON.stringify(saved);
+  }
+
+  function restoreRotationStyles(video) {
+    if (!video.dataset.smRotationStyles) return;
+    const saved = JSON.parse(video.dataset.smRotationStyles);
+    for (const property of rotationStyleProperties) {
+      const item = saved[property];
+      if (item && item.value) video.style.setProperty(property, item.value, item.priority);
+      else video.style.removeProperty(property);
+    }
+    delete video.dataset.smRotationStyles;
+    const observer = rotationResizeObservers.get(video);
+    if (observer) observer.disconnect();
+    rotationResizeObservers.delete(video);
+    if (video.__smRotationParent && video.__smRotationParent.dataset.smRotationPositionSaved) {
+      const parent = video.__smRotationParent;
+      const original = parent.dataset.smRotationOriginalPosition || "";
+      if (original) parent.style.setProperty("position", original);
+      else parent.style.removeProperty("position");
+      delete parent.dataset.smRotationPositionSaved;
+      delete parent.dataset.smRotationOriginalPosition;
+      delete video.__smRotationParent;
+    }
+  }
+
   function applyVideoRotation(video) {
     if (!video) return;
-
-    // Save the page's original transform once so rotation can be removed cleanly.
-    if (!Object.prototype.hasOwnProperty.call(video.dataset, "smOriginalTransform")) {
-      video.dataset.smOriginalTransform = video.style.getPropertyValue("transform") || "";
-      video.dataset.smOriginalTransformPriority = video.style.getPropertyPriority("transform") || "";
-    }
-
     const angle = normalizeAngle(video.dataset.smRotation || 0);
-    const original = video.dataset.smOriginalTransform;
-    const priority = video.dataset.smOriginalTransformPriority || "";
 
     if (angle === 0) {
-      if (original) video.style.setProperty("transform", original, priority);
-      else video.style.removeProperty("transform");
-      video.style.removeProperty("transform-origin");
-      video.style.removeProperty("will-change");
+      restoreRotationStyles(video);
       return;
     }
 
-    // Rotating a 16:9 YouTube video inside its original 16:9 viewport otherwise
-    // clips the picture. Scale quarter-turn rotations down to fit the viewport.
-    let fitScale = 1;
-    if (angle % 180 !== 0) {
-      const width = video.offsetWidth || video.clientWidth;
-      const height = video.offsetHeight || video.clientHeight;
-      if (width > 0 && height > 0) fitScale = Math.min(width / height, height / width);
-    }
+    saveRotationStyles(video);
+    const quarterTurn = angle % 180 !== 0;
+    const parent = video.parentElement;
+    const baseWidth = video.offsetWidth || video.clientWidth || video.videoWidth;
+    const baseHeight = video.offsetHeight || video.clientHeight || video.videoHeight;
 
-    const baseTransform = original && original !== "none" ? original + " " : "";
-    video.style.setProperty(
-      "transform",
-      `${baseTransform}rotate(${angle}deg) scale(${fitScale})`,
-      "important"
-    );
-    video.style.setProperty("transform-origin", "center center", "important");
-    video.style.setProperty("will-change", "transform");
+    if (quarterTurn && parent) {
+      // A quarter-turn changes the element's layout box as well as its orientation:
+      // make its CSS width/height match the parent's height/width, then center it.
+      if (video.__smRotationParent && video.__smRotationParent !== parent) {
+        const previous = video.__smRotationParent;
+        if (previous.dataset.smRotationPositionSaved) {
+          const original = previous.dataset.smRotationOriginalPosition || "";
+          if (original) previous.style.setProperty("position", original);
+          else previous.style.removeProperty("position");
+          delete previous.dataset.smRotationPositionSaved;
+          delete previous.dataset.smRotationOriginalPosition;
+        }
+      }
+      video.__smRotationParent = parent;
+      if (!parent.dataset.smRotationPositionSaved) {
+        const computedPosition = getComputedStyle(parent).position;
+        if (computedPosition === "static") {
+          parent.dataset.smRotationOriginalPosition = parent.style.getPropertyValue("position");
+          parent.dataset.smRotationPositionSaved = "1";
+          parent.style.setProperty("position", "relative");
+        }
+      }
+
+      const parentWidth = parent.clientWidth || baseWidth;
+      const parentHeight = parent.clientHeight || baseHeight;
+      const rotatedWidth = parentHeight;
+      const rotatedHeight = parentWidth;
+
+      video.style.setProperty("position", "absolute", "important");
+      video.style.setProperty("left", "50%", "important");
+      video.style.setProperty("top", "50%", "important");
+      video.style.setProperty("width", rotatedWidth + "px", "important");
+      video.style.setProperty("height", rotatedHeight + "px", "important");
+      video.style.setProperty("max-width", "none", "important");
+      video.style.setProperty("max-height", "none", "important");
+      video.style.setProperty("object-fit", "contain", "important");
+      video.style.setProperty("transform", `translate(-50%, -50%) rotate(${angle}deg)`, "important");
+      video.style.setProperty("transform-origin", "center center", "important");
+
+      if (!rotationResizeObservers.has(video) && typeof ResizeObserver !== "undefined") {
+        const observer = new ResizeObserver(() => {
+          if (video.dataset.smRotation != null) applyVideoRotation(video);
+        });
+        observer.observe(parent);
+        rotationResizeObservers.set(video, observer);
+      }
+    } else {
+      // 180° keeps the original layout dimensions; only the orientation changes.
+      video.style.setProperty("transform", `rotate(${angle}deg)`, "important");
+      video.style.setProperty("transform-origin", "center center", "important");
+      video.style.setProperty("width", baseWidth + "px", "important");
+      video.style.setProperty("height", baseHeight + "px", "important");
+    }
   }
 
   function applyStoredRotations() {
