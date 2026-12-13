@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SmoothMotion",
   "description": "Video, browser performance and browsing safety tools.",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "permissions": [
     "storage",
     "activeTab",
