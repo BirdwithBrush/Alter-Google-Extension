@@ -19,6 +19,21 @@
       <div class="section-heading"><div><h2>Videos / Media</h2><p>Controls for video playback and visual presentation.</p></div><label class="switch"><input id="mediaEnabled" type="checkbox"><span></span></label></div>
       <div class="setting"><div><strong>Visual enhancement</strong><small>Subtle contrast and colour adjustment. This is not AI frame interpolation.</small></div><label class="switch"><input id="mediaEnhancement" type="checkbox"><span></span></label></div>
       <div class="setting vertical"><div class="line"><strong>Enhancement strength</strong><output id="strengthValue">35%</output></div><input id="mediaStrength" type="range" min="0" max="100" step="5"></div>
+      <div class="setting vertical rotation-tools">
+        <strong>Video rotation</strong>
+        <small>Choose a video on this page, then rotate it independently. Rotation remains applied while the video enters fullscreen.</small>
+        <label for="rotationVideo"><small>Video to rotate</small></label>
+        <select id="rotationVideo"><option value="0">No videos detected</option></select>
+        <div class="rotation-buttons">
+          <button type="button" data-rotation="90">90°</button>
+          <button type="button" data-rotation="180">180°</button>
+          <button type="button" data-rotation="270">270°</button>
+          <button type="button" data-rotation="360">360°</button>
+          <button type="button" id="resetRotation" class="secondary">Reset</button>
+        </div>
+        <p id="rotationStatus" class="result">Detecting videos…</p>
+        <small>Keyboard shortcuts: Alt + Shift + → rotates clockwise; Alt + Shift + ← rotates counterclockwise; Alt + Shift + ↓ resets.</small>
+      </div>
       <div class="setting vertical"><label for="targetFps"><strong>Frame-rate target preference</strong></label><select id="targetFps"><option value="auto">Automatic</option><option value="60">60 FPS preference</option><option value="120">120 FPS preference</option></select><small>This preference cannot force a video's source frame rate to change.</small></div>
       <div class="stats"><div><span>Detected video FPS</span><strong id="mediaFps">—</strong></div><div><span>Dropped frames</span><strong id="droppedFrames">—</strong></div><div><span>GPU API</span><strong id="gpuStatus">Checking…</strong></div></div>
     </section>
