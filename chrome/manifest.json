@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "SmoothMotion",
+  "name": "Alter",
   "description": "Video, browser performance and browsing safety tools.",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "permissions": [
     "storage",
     "activeTab",
@@ -16,7 +16,7 @@
     "<all_urls>"
   ],
   "action": {
-    "default_title": "SmoothMotion",
+    "default_title": "Alter",
     "default_popup": "popup.html"
   },
   "background": {
