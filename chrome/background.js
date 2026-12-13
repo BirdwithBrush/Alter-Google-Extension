@@ -26,7 +26,7 @@ async function applySiteAllowlist() {
   await chrome.declarativeNetRequest.updateDynamicRules({removeRuleIds:[11000,11001],addRules});
 }
 async function setupMenu(){
-  try{await chrome.contextMenus.removeAll();chrome.contextMenus.create({id:"smoothmotion-hide-item",title:"Hide this item (SmoothMotion)",contexts:["all"]});}catch{}
+  try{await chrome.contextMenus.removeAll();chrome.contextMenus.create({id:"smoothmotion-hide-item",title:"Hide this item (Alter)",contexts:["all"]});}catch{}
 }
 async function migratePerformanceSettings() {
   const legacy = {gamingEnabled:"performanceEnabled",gameBoost:"performanceBoost",gameMonitor:"performanceMonitor",pingEndpoint:"latencyEndpoint"};
