@@ -2,7 +2,7 @@
 
 SmoothMotion is a Manifest V3 Chrome extension with separate **Videos / Media**, **Performance**, and **Ad Blocker** sections.
 
-## Ad Blocker and browser safety (v3.5.0)
+## Ad Blocker and browser safety (v3.6.0)
 - Expanded network filtering and cosmetic ad removal.
 - Right-click **Hide this item (SmoothMotion)** to remember unwanted page elements per site.
 - Pause / resume protection for an individual site.
