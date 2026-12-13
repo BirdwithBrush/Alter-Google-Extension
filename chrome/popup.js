@@ -32,6 +32,7 @@ async function load() {
   await setAdRules(values.adBlockEnabled);
   updateEnabled();
   refreshStats();
+  refreshRotationVideos();
 }
 function updateEnabled() {
   $("mediaEnhancement").disabled = !$("mediaEnabled").checked;
@@ -69,6 +70,68 @@ document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", (
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));
   document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===tab.dataset.tab+"-panel"));
 }));
+async function refreshRotationVideos() {
+  const select = $("rotationVideo");
+  const status = $("rotationStatus");
+  try {
+    const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
+    if (!tab?.id || !/^https?:/.test(tab.url || "")) throw new Error("Open a webpage containing a video.");
+    const response = await chrome.tabs.sendMessage(tab.id,{type:"SMOOTHMOTION_ROTATE_GET_VIDEOS"});
+    const videos = response?.videos || [];
+    const previous = select.value;
+    select.replaceChildren();
+    videos.forEach(video => {
+      const option = document.createElement("option");
+      option.value = String(video.index);
+      const dimensions = video.width && video.height ? ` · ${video.width}×${video.height}` : "";
+      option.textContent = `${video.index + 1}. ${video.label}${dimensions} · ${video.rotation}°`;
+      select.append(option);
+    });
+    if (!videos.length) {
+      const option = document.createElement("option");
+      option.value = "0"; option.textContent = "No videos detected";
+      select.append(option);
+      status.textContent = "No HTML5 videos found on this page.";
+      setRotationButtonsEnabled(false);
+      return;
+    }
+    select.value = videos.some(v => String(v.index) === previous) ? previous : "0";
+    status.textContent = `${videos.length} video${videos.length === 1 ? "" : "s"} detected. Select one to rotate.`;
+    setRotationButtonsEnabled(true);
+  } catch (error) {
+    select.replaceChildren();
+    const option = document.createElement("option");
+    option.value = "0"; option.textContent = "Video controls unavailable";
+    select.append(option);
+    status.textContent = error.message || "Reload the page to enable video controls.";
+    setRotationButtonsEnabled(false);
+  }
+}
+function setRotationButtonsEnabled(enabled) {
+  document.querySelectorAll("[data-rotation], #resetRotation").forEach(button => button.disabled = !enabled);
+}
+async function applyRotation(angle) {
+  const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
+  if (!tab?.id) return;
+  try {
+    const result = await chrome.tabs.sendMessage(tab.id,{
+      type:"SMOOTHMOTION_ROTATE_SET",
+      index:Number($("rotationVideo").value),
+      angle
+    });
+    if (!result?.ok) throw new Error(result?.error || "Could not rotate this video.");
+    $("rotationStatus").textContent = angle === 0 ? "Rotation reset." : `Video rotated to ${result.rotation}°.`;
+    await refreshRotationVideos();
+  } catch {
+    $("rotationStatus").textContent = "Video controls unavailable. Reload this webpage and try again.";
+    setRotationButtonsEnabled(false);
+  }
+}
+document.querySelectorAll("[data-rotation]").forEach(button =>
+  button.addEventListener("click", () => applyRotation(Number(button.dataset.rotation))));
+$("resetRotation").addEventListener("click", () => applyRotation(0));
+$("rotationVideo").addEventListener("change", refreshRotationVideos);
+
 async function refreshStats() {
   $("gpuStatus").textContent = "Check on page";
   try {
