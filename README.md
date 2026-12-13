@@ -1,9 +1,9 @@
-# SmoothMotion
+# Alter + SmoothMotion Android
 
 SmoothMotion now has two independent projects:
 
-- **[Chrome extension](chrome/README.md)** — the Manifest V3 desktop Chrome extension.
-- **[Android app](mobile/README.md)** — a native Kotlin app with its own in-app browser.
+- **[Alter Chrome extension](chrome/README.md)** — the Manifest V3 desktop Chrome extension.
+- **[SmoothMotion Android app](mobile/README.md)** — the separate native Kotlin app with its own in-app browser.
 
 ## Repository layout
 
