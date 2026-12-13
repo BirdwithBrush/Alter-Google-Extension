@@ -15,7 +15,7 @@
 
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
-  const normalizeAngle = angle => ((Number(angle) % 360) + 360) % 360;
+  const normalizeAngle = angle => { const raw = Number(angle) || 0; const normalized = ((raw % 360) + 360) % 360; return raw !== 0 && normalized === 0 ? 360 : normalized; };
 
   function applyVideoRotation(video) {
     if (!video) return;
