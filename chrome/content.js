@@ -69,14 +69,22 @@
   function applyVideoRotation(video) {
     if (!video) return;
     const angle = normalizeAngle(video.dataset.smRotation || 0);
+    const quarterTurn = angle % 180 !== 0;
+    const wasQuarterTurn = video.dataset.smAppliedQuarterTurn === "true";
 
     if (angle === 0) {
       restoreRotationStyles(video);
+      delete video.dataset.smAppliedQuarterTurn;
       return;
     }
 
+    // Switching between quarter-turn and half-turn layouts must start from
+    // the page's original inline dimensions and positioning.
+    if (video.dataset.smRotationStyles && wasQuarterTurn !== quarterTurn) {
+      restoreRotationStyles(video);
+    }
     saveRotationStyles(video);
-    const quarterTurn = angle % 180 !== 0;
+    video.dataset.smAppliedQuarterTurn = String(quarterTurn);
     const parent = video.parentElement;
     const baseWidth = video.offsetWidth || video.clientWidth || video.videoWidth;
     const baseHeight = video.offsetHeight || video.clientHeight || video.videoHeight;
