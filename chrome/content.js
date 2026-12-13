@@ -15,6 +15,64 @@
 
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+  const normalizeAngle = angle => ((Number(angle) % 360) + 360) % 360;
+
+  function applyVideoRotation(video) {
+    if (!video) return;
+    if (!Object.prototype.hasOwnProperty.call(video.dataset, "smOriginalRotate")) {
+      video.dataset.smOriginalRotate = video.style.getPropertyValue("rotate") || "";
+      video.dataset.smOriginalRotatePriority = video.style.getPropertyPriority("rotate") || "";
+    }
+    const angle = normalizeAngle(video.dataset.smRotation || 0);
+    if (angle === 0) {
+      const original = video.dataset.smOriginalRotate;
+      const priority = video.dataset.smOriginalRotatePriority;
+      if (original) video.style.setProperty("rotate", original, priority);
+      else video.style.removeProperty("rotate");
+    } else {
+      video.style.setProperty("rotate", angle + "deg", "important");
+      video.style.setProperty("transform-origin", "center center");
+    }
+  }
+
+  function getVideosForPopup() {
+    return [...document.querySelectorAll("video")].map((video, index) => ({
+      index,
+      label: (video.getAttribute("aria-label") || video.getAttribute("title") ||
+        video.currentSrc && (() => { try { return new URL(video.currentSrc).hostname; } catch { return ""; } })() ||
+        "Video " + (index + 1)).toString().slice(0, 70),
+      width: video.videoWidth || video.clientWidth || 0,
+      height: video.videoHeight || video.clientHeight || 0,
+      rotation: normalizeAngle(video.dataset.smRotation || 0)
+    }));
+  }
+
+  function setVideoRotation(index, angle) {
+    const videos = [...document.querySelectorAll("video")];
+    const video = videos[Number(index)];
+    if (!video) return { ok: false, error: "That video is no longer on the page." };
+    const normalized = normalizeAngle(angle);
+    video.dataset.smRotation = String(normalized);
+    applyVideoRotation(video);
+    return { ok: true, rotation: normalized, videos: getVideosForPopup() };
+  }
+
+  document.addEventListener("keydown", event => {
+    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return;
+    if (!["ArrowRight", "ArrowLeft", "ArrowDown"].includes(event.key)) return;
+    const videos = [...document.querySelectorAll("video")];
+    if (!videos.length) return;
+    const active = document.activeElement;
+    let index = videos.indexOf(active);
+    if (index < 0) index = videos.findIndex(v => !v.paused && !v.ended);
+    if (index < 0) index = 0;
+    const video = videos[index];
+    const current = normalizeAngle(video.dataset.smRotation || 0);
+    const next = event.key === "ArrowDown" ? 0 : current + (event.key === "ArrowRight" ? 90 : -90);
+    setVideoRotation(index, next);
+    event.preventDefault();
+  }, true);
+
   function applyMedia() {
     document.querySelectorAll("video").forEach(video => {
       if (!video.dataset.smOriginalFilter) {
@@ -132,6 +190,14 @@
   });
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type === "SMOOTHMOTION_ROTATE_GET_VIDEOS") {
+      sendResponse({ videos: getVideosForPopup() });
+      return true;
+    }
+    if (message?.type === "SMOOTHMOTION_ROTATE_SET") {
+      sendResponse(setVideoRotation(message.index, message.angle));
+      return true;
+    }
     if (message?.type === "SMOOTHMOTION_GET_STATS") {
       sendResponse(getStats());
       return true;
@@ -147,4 +213,7 @@
     if (settings.mediaEnabled && !settings.performanceBoost) applyMedia();
   });
   observer.observe(document.documentElement, {childList:true,subtree:true});
+  document.addEventListener("fullscreenchange", () => {
+    document.querySelectorAll("video[data-sm-rotation]").forEach(applyVideoRotation);
+  });
 })();
