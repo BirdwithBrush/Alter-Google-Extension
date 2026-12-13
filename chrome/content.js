@@ -17,22 +17,62 @@
 
   const normalizeAngle = angle => { const raw = Number(angle) || 0; const normalized = ((raw % 360) + 360) % 360; return raw !== 0 && normalized === 0 ? 360 : normalized; };
 
+  function isYouTubeMainVideo(video) {
+    return !!video && (
+      video.matches("video.html5-main-video") ||
+      (location.hostname === "youtube.com" || location.hostname.endsWith(".youtube.com")) &&
+      video.closest("#movie_player, .html5-video-player")
+    );
+  }
+
   function applyVideoRotation(video) {
     if (!video) return;
-    if (!Object.prototype.hasOwnProperty.call(video.dataset, "smOriginalRotate")) {
-      video.dataset.smOriginalRotate = video.style.getPropertyValue("rotate") || "";
-      video.dataset.smOriginalRotatePriority = video.style.getPropertyPriority("rotate") || "";
+
+    // Save the page's original transform once so rotation can be removed cleanly.
+    if (!Object.prototype.hasOwnProperty.call(video.dataset, "smOriginalTransform")) {
+      video.dataset.smOriginalTransform = video.style.getPropertyValue("transform") || "";
+      video.dataset.smOriginalTransformPriority = video.style.getPropertyPriority("transform") || "";
     }
+
     const angle = normalizeAngle(video.dataset.smRotation || 0);
+    const original = video.dataset.smOriginalTransform;
+    const priority = video.dataset.smOriginalTransformPriority || "";
+
     if (angle === 0) {
-      const original = video.dataset.smOriginalRotate;
-      const priority = video.dataset.smOriginalRotatePriority;
-      if (original) video.style.setProperty("rotate", original, priority);
-      else video.style.removeProperty("rotate");
-    } else {
-      video.style.setProperty("rotate", angle + "deg", "important");
-      video.style.setProperty("transform-origin", "center center");
+      if (original) video.style.setProperty("transform", original, priority);
+      else video.style.removeProperty("transform");
+      video.style.removeProperty("transform-origin");
+      video.style.removeProperty("will-change");
+      return;
     }
+
+    // Rotating a 16:9 YouTube video inside its original 16:9 viewport otherwise
+    // clips the picture. Scale quarter-turn rotations down to fit the viewport.
+    let fitScale = 1;
+    if (angle % 180 !== 0) {
+      const width = video.offsetWidth || video.clientWidth;
+      const height = video.offsetHeight || video.clientHeight;
+      if (width > 0 && height > 0) fitScale = Math.min(width / height, height / width);
+    }
+
+    const baseTransform = original && original !== "none" ? original + " " : "";
+    video.style.setProperty(
+      "transform",
+      `${baseTransform}rotate(${angle}deg) scale(${fitScale})`,
+      "important"
+    );
+    video.style.setProperty("transform-origin", "center center", "important");
+    video.style.setProperty("will-change", "transform");
+  }
+
+  function applyStoredRotations() {
+    document.querySelectorAll("video").forEach(video => {
+      if (isYouTubeMainVideo(video) && window.__smYouTubeRotation != null &&
+          !video.dataset.smRotation) {
+        video.dataset.smRotation = String(window.__smYouTubeRotation);
+      }
+      if (video.dataset.smRotation != null) applyVideoRotation(video);
+    });
   }
 
   function getVideosForPopup() {
@@ -53,6 +93,7 @@
     if (!video) return { ok: false, error: "That video is no longer on the page." };
     const normalized = normalizeAngle(angle);
     video.dataset.smRotation = String(normalized);
+    if (isYouTubeMainVideo(video)) window.__smYouTubeRotation = normalized;
     applyVideoRotation(video);
     return { ok: true, rotation: normalized, videos: getVideosForPopup() };
   }
@@ -209,10 +250,27 @@
     applyAll();
   });
 
-  const observer = new MutationObserver(() => {
-    if (settings.mediaEnabled && !settings.performanceBoost) applyMedia();
+  const observer = new MutationObserver(records => {
+    let videoTreeChanged = false;
+    for (const record of records) {
+      if (record.type === "childList") videoTreeChanged = true;
+      if (record.type === "attributes" && record.target instanceof HTMLVideoElement &&
+          record.target.dataset.smRotation != null) {
+        applyVideoRotation(record.target);
+      }
+    }
+    if (videoTreeChanged) {
+      if (settings.mediaEnabled && !settings.performanceBoost) applyMedia();
+      applyStoredRotations();
+    }
   });
-  observer.observe(document.documentElement, {childList:true,subtree:true});
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style"]
+  });
+  applyStoredRotations();
   document.addEventListener("fullscreenchange", () => {
     document.querySelectorAll("video[data-sm-rotation]").forEach(applyVideoRotation);
   });
