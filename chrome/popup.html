@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SmoothMotion</title>
+  <title>Alter</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header><div class="brand-mark">SM</div><div><h1>SmoothMotion</h1><p>Playback & performance tools</p></div></header>
+  <header><div class="brand-mark">AL</div><div><h1>Alter</h1><p>Playback & performance tools</p></div></header>
   <nav class="tabs" aria-label="Settings sections">
     <button class="tab active" data-tab="media">Videos / Media</button>
     <button class="tab" data-tab="performance">Performance</button>
@@ -40,7 +40,7 @@
 
     <section class="panel" id="performance-panel">
       <div class="section-heading"><div><h2>Performance</h2><p>Browser performance controls and lightweight diagnostics.</p></div><label class="switch"><input id="performanceEnabled" type="checkbox"><span></span></label></div>
-      <div class="setting"><div><strong>Performance Boost</strong><small>Temporarily pauses SmoothMotion's video monitoring and visual effects to reduce its background overhead.</small></div><label class="switch"><input id="performanceBoost" type="checkbox"><span></span></label></div>
+      <div class="setting"><div><strong>Performance Boost</strong><small>Temporarily pauses Alter's video monitoring and visual effects to reduce its background overhead.</small></div><label class="switch"><input id="performanceBoost" type="checkbox"><span></span></label></div>
       <div class="setting"><div><strong>Performance monitoring</strong><small>Measures browser animation-frame cadence; this is an estimate of page rendering, not a hardware benchmark.</small></div><label class="switch"><input id="performanceMonitor" type="checkbox"><span></span></label></div>
       <div class="stats"><div><span>Animation FPS estimate</span><strong id="performanceFps">—</strong></div><div><span>Frame time</span><strong id="frameTime">—</strong></div><div><span>Canvas count</span><strong id="canvasCount">—</strong></div></div>
       <div class="setting vertical"><label for="latencyEndpoint"><strong>Latency test endpoint</strong></label><input id="latencyEndpoint" type="url" placeholder="https://example.com/favicon.ico"><small>Tests HTTP response time for the URL you provide. This is a basic network check, not a direct measurement of application-server latency.</small><button id="latencyButton" class="secondary">Run latency test</button><p id="latencyResult" class="result">No test run yet.</p></div>
@@ -54,10 +54,10 @@
       <div class="setting vertical"><strong>Site allowlist</strong><small>Sites in this list are excluded from ad and tracker blocking. Add a domain such as example.com; its subdomains are included.</small><div class="allow-row"><input id="allowSiteInput" type="text" placeholder="example.com" autocomplete="off"><button id="addAllowedSite" class="secondary" type="button">Add site</button></div><ul id="allowedSitesList" class="allowed-sites" aria-label="Allowed sites"></ul><p id="allowlistStatus" class="result">No sites added.</p></div>
       <div class="setting vertical"><strong>Site-specific controls</strong><small id="siteStatus">Checking this site…</small><button id="pauseSite" class="secondary" type="button" disabled>Pause protection on this site</button><button id="clearHides" class="secondary" type="button" hidden>Restore hidden items</button></div>
       <div class="stats"><div><span>Filter rules</span><strong id="ruleCount">192 domains</strong></div><div><span>Blocking</span><strong id="blockStatus">On</strong></div><div><span>Mode</span><strong>Enhanced</strong></div></div>
-      <p class="result">Right-click an unwanted banner or page element and choose Hide this item (SmoothMotion). Your choice is remembered for that website. Pause protection on a site if a page stops working.</p>
+      <p class="result">Right-click an unwanted banner or page element and choose Hide this item (Alter). Your choice is remembered for that website. Pause protection on a site if a page stops working.</p>
     </section>
   </main>
-  <footer><span id="status">Settings are saved automatically.</span><span>v3.6.0</span></footer>
+  <footer><span id="status">Settings are saved automatically.</span><span>v3.7.0</span></footer>
   <script src="popup.js"></script>
 </body>
 </html>
