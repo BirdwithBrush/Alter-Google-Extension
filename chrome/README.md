@@ -22,6 +22,12 @@ These checks are heuristic, not a live threat-intelligence service. A warning is
 ## Videos / Media
 Detects HTML5 video elements, reads playback FPS and dropped-frame statistics where supported, and optionally applies a subtle contrast/saturation filter. This is not optical-flow frame interpolation.
 
+## Video rotation
+- Rotate an individual HTML5 video by 90°, 180°, 270° or 360° from the Videos / Media tab.
+- Select which video to rotate when a page contains multiple videos; other videos are unaffected.
+- Reset restores the original orientation. Rotation remains applied when entering fullscreen.
+- Keyboard shortcuts: Alt + Shift + Right Arrow rotates clockwise, Alt + Shift + Left Arrow rotates counterclockwise, and Alt + Shift + Down Arrow resets the focused/playing video (or the first video).
+
 ## Performance
 Performance Boost temporarily pauses SmoothMotion video monitoring and visual effects to reduce the extension's own background overhead. Performance monitoring estimates browser animation-frame cadence and reports canvas count; it is not a hardware benchmark or a guaranteed application FPS reading. The optional latency test measures HTTP response time for the URL you provide, not the application's actual server latency.
 
