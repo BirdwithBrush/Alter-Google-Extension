@@ -1,10 +1,10 @@
-# SmoothMotion
+# Alter
 
-SmoothMotion is a Manifest V3 Chrome extension with separate **Videos / Media**, **Performance**, and **Ad Blocker** sections.
+Alter is a Manifest V3 Chrome extension with separate **Videos / Media**, **Performance**, and **Ad Blocker** sections.
 
-## Ad Blocker and browser safety (v3.6.0)
+## Ad Blocker and browser safety (v3.7.0)
 - Expanded network filtering and cosmetic ad removal.
-- Right-click **Hide this item (SmoothMotion)** to remember unwanted page elements per site.
+- Right-click **Hide this item (Alter)** to remember unwanted page elements per site.
 - Pause / resume protection for an individual site.
 - **Redirect guard:** scores server redirects, automatic client redirects and new-tab destinations. It warns about known popunder networks, HTTPS-to-HTTP downgrades, brand look-alikes, raw IP destinations, punycode, suspicious TLDs, redirect parameters and long redirect chains. The warning page offers a one-time continue action.
 - **ClickFix protection:** detects fake human-verification pages instructing visitors to open Windows Run / Terminal and paste commands. It blocks matching clipboard writes and copy operations when paired with verification language.
@@ -29,7 +29,7 @@ Detects HTML5 video elements, reads playback FPS and dropped-frame statistics wh
 - Keyboard shortcuts: Alt + Shift + Right Arrow rotates clockwise, Alt + Shift + Left Arrow rotates counterclockwise, and Alt + Shift + Down Arrow resets the focused/playing video (or the first video).
 
 ## Performance
-Performance Boost temporarily pauses SmoothMotion video monitoring and visual effects to reduce the extension's own background overhead. Performance monitoring estimates browser animation-frame cadence and reports canvas count; it is not a hardware benchmark or a guaranteed application FPS reading. The optional latency test measures HTTP response time for the URL you provide, not the application's actual server latency.
+Performance Boost temporarily pauses Alter video monitoring and visual effects to reduce the extension's own background overhead. Performance monitoring estimates browser animation-frame cadence and reports canvas count; it is not a hardware benchmark or a guaranteed application FPS reading. The optional latency test measures HTTP response time for the URL you provide, not the application's actual server latency.
 
 ## Privacy
 Settings use Chrome storage. Custom hide selectors are stored locally. Redirect scoring runs locally in the extension service worker; the extension does not send browsing history to a remote server.
