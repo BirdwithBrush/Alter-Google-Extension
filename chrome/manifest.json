@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Alter",
   "description": "Video, browser performance and browsing safety tools.",
-  "version": "3.7.0",
+  "version": "3.7.1",
   "permissions": [
     "storage",
     "activeTab",
@@ -32,6 +32,29 @@
       ],
       "run_at": "document_idle",
       "all_frames": false
+    },
+    {
+      "matches": [
+        "*://anikai.org/*",
+        "*://*.anikai.org/*"
+      ],
+      "js": [
+        "anikai_guard.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://anikai.org/*",
+        "*://*.anikai.org/*"
+      ],
+      "js": [
+        "anikai_bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
     },
     {
       "matches": [
